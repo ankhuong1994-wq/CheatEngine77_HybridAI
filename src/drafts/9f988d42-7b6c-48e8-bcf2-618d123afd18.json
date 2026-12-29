@@ -1,0 +1,19 @@
+{
+  "id": "9f988d42-7b6c-48e8-bcf2-618d123afd18",
+  "resourceName": "Health",
+  "resourceAddress": "0x00401000",
+  "currentValue": 100,
+  "dataType": "Integer",
+  "gameEngine": "",
+  "createdAt": "2026-12-28T14:27:16.530Z",
+  "updatedAt": "2026-12-28T14:27:16.531Z",
+  "status": "PENDING",
+  "resourceStatus": "UNRESOLVED",
+  "candidates": [],
+  "confirmedCandidates": [],
+  "toolHistory": [],
+  "metadata": {
+    "version": "1.0.0",
+    "schemaVersion": "2020-12"
+  }
+}

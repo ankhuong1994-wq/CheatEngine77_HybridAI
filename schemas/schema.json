@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/ceda-request-1.0.0.json",
+  "title": "CE DA Tool Request",
+  "description": "Request schema for Cheat Engine AI-Assisted CT Generator tool invocations",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this request"
+    },
+    "sessionId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Session identifier for tracking purposes"
+    },
+    "tool": {
+      "type": "string",
+      "description": "Name of the tool to invoke"
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Tool-specific parameters",
+      "additionalProperties": true
+    }
+  },
+  "required": ["schemaVersion", "requestId", "sessionId", "tool"]
+}

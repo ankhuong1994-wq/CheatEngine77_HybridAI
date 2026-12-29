@@ -1,0 +1,56 @@
+{
+  "id": "2dd2090e-0b46-496b-bf5c-962208c80b23",
+  "resourceName": "Health",
+  "resourceAddress": "",
+  "currentValue": 100,
+  "dataType": "Integer",
+  "gameEngine": "",
+  "createdAt": "2026-12-28T14:52:32.088Z",
+  "updatedAt": "2026-12-28T14:52:50.622Z",
+  "status": "EXPORTED",
+  "resourceStatus": "VALUE_MATCHED",
+  "candidates": [
+    {
+      "address": "0x00AABBCC",
+      "value": 100,
+      "score": 85
+    },
+    {
+      "address": "0x00DDEEFF",
+      "value": 100,
+      "score": 78
+    },
+    {
+      "address": "0x00112233",
+      "value": 100,
+      "score": 72
+    }
+  ],
+  "confirmedCandidates": [
+    {
+      "address": "0x00AABBCC",
+      "value": 100,
+      "score": 85
+    }
+  ],
+  "toolHistory": [
+    {
+      "id": "c7417a6a-32f3-4567-a3b9-1d8b7dc0e623",
+      "tool": "scan_integer",
+      "params": {
+        "value": 100
+      },
+      "result": {
+        "success": true,
+        "count": 5
+      },
+      "timestamp": "2026-12-28T14:52:32.090Z",
+      "status": "COMPLETED"
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "schemaVersion": "2020-12"
+  },
+  "candidateCount": 3
+}

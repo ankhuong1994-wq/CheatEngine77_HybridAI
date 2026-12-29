@@ -1,0 +1,32 @@
+{
+  "name": "ce-ai-assistant",
+  "version": "1.0.0",
+  "description": "Cheat Engine 7.7 AI-Assisted CT Generator CLI",
+  "main": "src/cli.js",
+  "scripts": {
+    "start": "node src/cli.js",
+    "init": "node src/cli.js init",
+    "list": "node src/cli.js list",
+    "workflow": "node src/cli.js workflow"
+  },
+  "keywords": [
+    "cheat-engine",
+    "memory-scanning",
+    "lua",
+    "ai-assisted"
+  ],
+  "author": "Cheat Engine 7.7 AI Team",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.0.0"
+  },
+  "bin": {
+    "ce-ai": "./src/cli.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "fengari": "^0.1.5"
+  }
+}
