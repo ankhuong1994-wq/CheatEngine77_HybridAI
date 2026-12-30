@@ -7,7 +7,8 @@
     "start": "node src/cli.js",
     "init": "node src/cli.js init",
     "list": "node src/cli.js list",
-    "workflow": "node src/cli.js workflow"
+    "workflow": "node src/cli.js workflow",
+    "test": "node --test tests/"
   },
   "keywords": [
     "cheat-engine",

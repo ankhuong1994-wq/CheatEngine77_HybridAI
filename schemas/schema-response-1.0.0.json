@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/ceda-response-1.0.0.json",
+  "title": "CE DA Tool Response",
+  "description": "Response schema for Cheat Engine AI-Assisted CT Generator tool invocations",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "tool",
+    "success",
+    "status",
+    "result"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier matching the request"
+    },
+    "tool": {
+      "type": "string",
+      "description": "Name of the tool that was invoked"
+    },
+    "success": {
+      "type": "boolean",
+      "description": "Whether the tool execution was successful"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "COMPLETED",
+        "PARTIAL",
+        "UNRESOLVED",
+        "CANCELLED",
+        "DENIED",
+        "FAILED"
+      ],
+      "description": "Standard status code for the tool result"
+    },
+    "result": {
+      "type": "object",
+      "description": "Tool-specific result data",
+      "additionalProperties": true
+    },
+    "error": {
+      "type": "string",
+      "description": "Error message if success is false"
+    }
+  },
+  "additionalProperties": false
+}
