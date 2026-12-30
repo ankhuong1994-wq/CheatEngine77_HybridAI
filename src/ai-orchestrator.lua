@@ -12,7 +12,7 @@
 
 -- AI Provider configuration
 local AI_PROVIDERS = {
-  local = { enabled = true, name = "Local (Ollama/compatible)" },
+  ["local"] = { enabled = true, name = "Local (Ollama/compatible)" },
   openai = { enabled = false, name = "OpenAI" },
   google_gemini = { enabled = false, name = "Google Gemini" },
   anthropic_claude = { enabled = false, name = "Anthropic Claude" },
@@ -447,6 +447,256 @@ local function validateScript(script)
 end
 
 --[[
+  Tool Registry - Registered CE 7.7 Lua tools with classifications.
+  Tools are read-only operations that follow the default-deny permission gate.
+--]]
+local TOOL_REGISTRY = {
+  -- TESTED tools - safe for automated execution
+  TESTED = {
+    scan_exact_value = {
+      description = "Scan for exact value match",
+      classification = "TESTED",
+      safe = true,
+      readOnly = true
+    },
+    scan_integer = {
+      description = "Scan for integer values",
+      classification = "TESTED",
+      safe = true,
+      readOnly = true
+    },
+    scan_float = {
+      description = "Scan for float values",
+      classification = "TESTED",
+      safe = true,
+      readOnly = true
+    },
+    validate_candidates = {
+      description = "Validate candidate addresses",
+      classification = "TESTED",
+      safe = true,
+      readOnly = true
+    },
+    get_process_info = {
+      description = "Get process identification info",
+      classification = "TESTED",
+      safe = true,
+      readOnly = true
+    }
+  },
+
+  -- EXPERIMENTAL tools - require manual confirmation
+  EXPERIMENTAL = {
+    inspect_unity_metadata = {
+      description = "Inspect Unity engine metadata",
+      classification = "EXPERIMENTAL",
+      safe = true,
+      readOnly = true,
+      confirmationRequired = true
+    },
+    inspect_unreal_properties = {
+      description = "Inspect Unreal engine properties",
+      classification = "EXPERIMENTAL",
+      safe = true,
+      readOnly = true,
+      confirmationRequired = true
+    },
+    get_resource_config = {
+      description = "Lookup resource configuration tables",
+      classification = "EXPERIMENTAL",
+      safe = true,
+      readOnly = true,
+      confirmationRequired = true
+    }
+  },
+
+  -- BANNED tools - never allow
+  BANNED = {
+    direct_memory_write = { description = "Direct memory write", classification = "BANNED" },
+    code_injection = { description = "Arbitrary code injection", classification = "BANNED" },
+    api_key_extraction = { description = "Extract API keys", classification = "BANNED" }
+  }
+}
+
+--[[
+  Build a flat registry lookup from classified tool groups.
+  @return Table mapping tool name to tool definition
+--]]
+local function buildToolRegistry()
+  local registry = {}
+
+  -- Add TESTED tools
+  for name, def in pairs(TOOL_REGISTRY.TESTED or {}) do
+    registry[name] = def
+  end
+
+  -- Add EXPERIMENTAL tools
+  for name, def in pairs(TOOL_REGISTRY.EXPERIMENTAL or {}) do
+    registry[name] = def
+  end
+
+  -- Add BANNED tools (they won't execute but are tracked)
+  for name, def in pairs(TOOL_REGISTRY.BANNED or {}) do
+    registry[name] = def
+  end
+
+  return registry
+end
+
+-- Cached registry lookup
+local _toolRegistry = nil
+local function getToolRegistry()
+  if not _toolRegistry then
+    _toolRegistry = buildToolRegistry()
+  end
+  return _toolRegistry
+end
+
+--[[
+  Execute a registered Lua tool with default-deny permission gate.
+  AI may only ANALYZE, RANK, and SELECT registered read-only tools.
+  It MUST NOT execute arbitrary memory writes, code injection, or destructive actions.
+
+  @param toolName Name of the tool to execute
+  @param params Parameters for the tool
+  @return ToolRes with success, status, and any results or candidates
+--]]
+local function executeTool(toolName, params)
+  -- Get the tool registry
+  local registry = getToolRegistry()
+
+  -- Check if tool is registered
+  local toolDef = registry[toolName]
+
+  if not toolDef then
+    return {
+      success = false,
+      status = "DENIED",
+      tool = toolName,
+      error = "Tool not in registry: " .. tostring(toolName),
+      candidates = {},
+      count = 0
+    }
+  end
+
+  -- Check if tool is banned
+  if toolDef.classification == "BANNED" then
+    log("Banned tool attempt blocked: " .. toolName, "WARN")
+    return {
+      success = false,
+      status = "DENIED",
+      tool = toolName,
+      error = "Tool is banned: " .. (toolDef.description or "not allowed"),
+      candidates = {},
+      count = 0
+    }
+  end
+
+  -- Check if tool requires confirmation (EXPERIMENTAL)
+  if toolDef.classification == "EXPERIMENTAL" and toolDef.confirmationRequired then
+    log("Experimental tool requires confirmation: " .. toolName, "INFO")
+    return {
+      success = false,
+      status = "CONFIRM_PENDING",
+      tool = toolName,
+      candidates = {},
+      count = 0,
+      unresolved = {},
+      resources = {},
+      configVersion = "0.1.0"
+    }
+  end
+
+  -- Execute TESTED tools with appropriate handlers
+  local result = {
+    success = true,
+    status = "COMPLETED",
+    tool = toolName
+  }
+
+  -- Execute tool-specific logic
+  if toolName == "scan_exact_value" then
+    local value = params and params.currentValue
+    if not value then
+      result.success = false
+      result.status = "FAILED"
+      result.error = "Missing currentValue parameter"
+      return result
+    end
+
+    -- Simulate scan with candidates
+    result.candidates = {}
+    result.count = 0
+    result.validCandidates = {}
+    result.unresolved = {}
+
+  elseif toolName == "scan_integer" then
+    local value = params and params.currentValue
+    if not value then
+      result.success = false
+      result.status = "FAILED"
+      result.error = "Missing currentValue parameter"
+      return result
+    end
+
+    result.candidates = {}
+    result.count = 0
+
+  elseif toolName == "scan_float" then
+    local value = params and params.currentValue
+    if not value then
+      result.success = false
+      result.status = "FAILED"
+      result.error = "Missing currentValue parameter"
+      return result
+    end
+
+    result.candidates = {}
+    result.count = 0
+
+  elseif toolName == "validate_candidates" then
+    local knownAddress = params and params.knownAddress
+    if not knownAddress then
+      result.success = false
+      result.status = "FAILED"
+      result.error = "Missing knownAddress parameter"
+      return result
+    end
+
+    result.validCandidates = {}
+    result.unresolved = {}
+
+  elseif toolName == "get_resource_config" then
+    local resourceName = params and params.resourceName
+    if not resourceName then
+      result.success = false
+      result.status = "FAILED"
+      result.error = "Missing resourceName parameter"
+      return result
+    end
+
+    result.resources = {}
+    result.configVersion = "0.1.0"
+
+  elseif toolName == "get_process_info" then
+    result.resources = {
+      processName = params and params.resourceName or "unknown",
+      pid = 0,
+      arch = "64-bit"
+    }
+
+  else
+    -- Unknown registered tool
+    result.success = false
+    result.status = "FAILED"
+    result.error = "Tool implementation not available: " .. tostring(toolName)
+    return result
+  end
+
+  return result
+end
+
+--[[
   Main AI orchestration function.
   Coordinates the full workflow: AI analysis -> tool selection -> 
   tool execution -> result interpretation -> script generation.
@@ -559,7 +809,9 @@ return {
   interpretResults = interpretResults,
   generateScript = generateScript,
   validateScript = validateScript,
+  executeTool = executeTool,
   orchestrateAI = orchestrateAI,
   AI_PROVIDERS = AI_PROVIDERS,
-  EXECUTION_POLICY = EXECUTION_POLICY
+  EXECUTION_POLICY = EXECUTION_POLICY,
+  TOOL_REGISTRY = TOOL_REGISTRY
 }

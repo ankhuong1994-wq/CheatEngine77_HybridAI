@@ -19,15 +19,12 @@ DraftManager.DRAFT_EXPORTED = "EXPORTED"
 local function generateUUID()
   local template = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"
   return string.gsub(template, "[xy]", function(c)
-    local random = function()
-      if c == "x" then
-        return string.format("%x", math.random(0, 15))
-      else
-        local v = math.random(0, 15)
-        return string.format("%x", bit.band(0xb, v))
-      end
+    if c == "x" then
+      return string.format("%x", math.random(0, 15))
+    else
+      local v = math.random(8, 11) -- variant bits: 8, 9, 10, 11 -> hex 8, 9, a, b
+      return string.format("%x", v)
     end
-    return random()
   end)
 end
 
@@ -35,8 +32,9 @@ end
 function DraftManager.newDraft(resource, initialStatus)
   local draft = {
     id = generateUUID(),
-    resourceName = resource.ResourceName or "Unknown",
-    resourceAddress = resource.ResourceAddress or resource.KnownAddress or "",
+    resourceName = resource.ResourceName or resource.resourceName or "Unknown",
+    resourceAddress = resource.ResourceAddress or resource.resourceAddress
+      or resource.KnownAddress or "",
     currentValue = resource.CurrentValue or 0,
     dataType = resource.DataType or "Integer",
     gameEngine = resource.GameEngine or "",
@@ -244,7 +242,13 @@ function DraftManager._serializeJSON(obj)
       return "{" .. table.concat(items, ",") .. "}"
     end
   elseif type(obj) == "string" then
-    return "\"" .. obj .. "\""
+    -- Escape special characters for JSON string
+    local escaped = obj:gsub('\\', '\\\\')
+    escaped = escaped:gsub('"', '\\"')
+    escaped = escaped:gsub('\n', '\\n')
+    escaped = escaped:gsub('\r', '\\r')
+    escaped = escaped:gsub('\t', '\\t')
+    return "\"" .. escaped .. "\""
   elseif type(obj) == "number" then
     return tostring(obj)
   elseif type(obj) == "boolean" then
@@ -258,20 +262,47 @@ end
 
 -- Deserialize JSON (simple implementation)
 function DraftManager._deserializeJSON(str)
-  -- Simple JSON parser for basic structures
+  local parseValue, parseString
+
   local function skipWhitespace(s, i)
-    while i <= #s and s:match("^%s") do
+    while i <= #s and s:match("^%s", i) do
       i = i + 1
     end
     return i
   end
-  
-  local function parseValue(s, i)
+
+  parseString = function(s, i)
+    if s:sub(i, i) ~= '"' then return nil, i end
+    local result = ""
+    i = i + 1
+    while i <= #s do
+      local c = s:sub(i, i)
+      if c == '"' then
+        return result, i + 1
+      elseif c == "\\" and i + 1 <= #s then
+        local nextC = s:sub(i+1, i+1)
+        if nextC == "n" then result = result .. "\n"
+        elseif nextC == "t" then result = result .. "\t"
+        elseif nextC == "r" then result = result .. "\r"
+        elseif nextC == "\\" then result = result .. "\\"
+        elseif nextC == '"' then result = result .. '"'
+        else result = result .. nextC
+        end
+        i = i + 2
+      else
+        result = result .. c
+        i = i + 1
+      end
+    end
+    return result, i
+  end
+
+  parseValue = function(s, i)
     i = skipWhitespace(s, i)
     if i > #s then return nil, i end
-    
+
     local c = s:sub(i, i)
-    
+
     if c == "{" then
       local obj = {}
       i = i + 1
@@ -279,7 +310,7 @@ function DraftManager._deserializeJSON(str)
       if s:sub(i, i) == "}" then
         return obj, i + 1
       end
-      
+
       while i <= #s do
         i = skipWhitespace(s, i)
         if s:sub(i, i) == '"' then
@@ -308,7 +339,7 @@ function DraftManager._deserializeJSON(str)
       if s:sub(i, i) == "]" then
         return arr, i + 1
       end
-      
+
       local idx = 1
       while i <= #s do
         local val, newI = parseValue(s, i)
@@ -338,34 +369,14 @@ function DraftManager._deserializeJSON(str)
         return nil, i + 4
       end
     else
-      return tonumber(s:match("^%d*%.?%d+", i)) or 0, i + #s:match("^%d*%.?%d+", i)
-    end
-  end
-  
-  local function parseString(s, i)
-    if s:sub(i, i) ~= '"' then return nil, i end
-    local result = ""
-    i = i + 1
-    while i <= #s do
-      local c = s:sub(i, i)
-      if c == '"' then
-        return result, i + 1
-      elseif c == "\\" and i + 1 <= #s then
-        local nextC = s:sub(i+1, i+1)
-        if nextC == "n" then result = result .. "\n"
-        elseif nextC == "t" then result = result .. "\t"
-        elseif nextC == "r" then result = result .. "\r"
-        else result = result .. nextC
-        end
-        i = i + 2
-      else
-        result = result .. c
-        i = i + 1
+      local numStr = s:match("^-?%d*%.?%d+", i)
+      if numStr and #numStr > 0 then
+        return tonumber(numStr), i + #numStr
       end
+      return nil, i + 1
     end
-    return result, i
   end
-  
+
   local result, finalI = parseValue(str, 1)
   return result
 end
