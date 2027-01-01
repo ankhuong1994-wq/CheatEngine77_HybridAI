@@ -46,6 +46,33 @@ local EXECUTION_POLICY = {
 }
 
 --[[
+  State gate check - validates the runtime state before allowing AI operations.
+  Implements HardRules: NO_HALLUCINATION, STATE_GATE, SAFE_IO, DEFAULT_DENY
+
+  @param state Table with state information (processAttached, draftId, etc.)
+  @return success (boolean), error message (string or nil)
+--]]
+local function checkStateGate(state)
+  -- Validate state parameter
+  if not state then
+    return false, "State validation failed: no state provided"
+  end
+
+  -- Check for draft ID (required for all operations)
+  if not state.draftId then
+    return false, "State validation failed: missing draftId - all operations require a valid draft ID"
+  end
+
+  -- Check if process is attached (STATE_GATE requirement)
+  if state.processAttached == false then
+    return false, "State validation failed: process not attached - must attach to target process first"
+  end
+
+  -- All checks passed
+  return true, nil
+end
+
+--[[
   Configure AI provider settings.
   
   @param providerName Name of the provider to configure
@@ -553,6 +580,49 @@ local function getToolRegistry()
 end
 
 --[[
+  Tool permission gate - validates that a tool is permitted for AI selection.
+  Implements HardRules: DEFAULT_DENY, NO_HALLUCINATION
+
+  @param toolName Name of the tool to check
+  @param params Optional parameters table (for EXPERIMENTAL tools)
+  @param options Optional options table (for confirmation bypass)
+  @return permitted (boolean), reason (string)
+--]]
+local function isToolPermitted(toolName, params, options)
+  -- Get the tool registry
+  local registry = getToolRegistry()
+
+  -- Check if tool is registered (DEFAULT_DENY)
+  local toolDef = registry[toolName]
+
+  if not toolDef then
+    return false, "Tool not permitted: unregistered tool '" .. tostring(toolName) .. "'"
+  end
+
+  -- Check classification
+  local classification = toolDef.classification
+
+  if classification == "BANNED" then
+    return false, "Tool not permitted: '" .. tostring(toolName) .. "' is BANNED"
+  end
+
+  if classification == "TESTED" then
+    return true, "Tool permitted: TESTED tool"
+  end
+
+  if classification == "EXPERIMENTAL" then
+    -- Check if confirmation was provided in options
+    if options and options.confirmation then
+      return true, "Tool permitted: EXPERIMENTAL tool with user confirmation"
+    end
+    return false, "Tool not permitted: '" .. tostring(toolName) .. "' is EXPERIMENTAL - requires user confirmation"
+  end
+
+  -- Unknown classification - deny by default
+  return false, "Tool not permitted: unknown classification for '" .. tostring(toolName) .. "'"
+end
+
+--[[
   Execute a registered Lua tool with default-deny permission gate.
   AI may only ANALYZE, RANK, and SELECT registered read-only tools.
   It MUST NOT execute arbitrary memory writes, code injection, or destructive actions.
@@ -804,6 +874,8 @@ end
 
 -- Export functions
 return {
+  checkStateGate = checkStateGate,
+  isToolPermitted = isToolPermitted,
   configureProvider = configureProvider,
   selectTools = selectTools,
   interpretResults = interpretResults,
