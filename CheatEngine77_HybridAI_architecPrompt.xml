@@ -905,3 +905,910 @@
   </FinalDirective>
 
 </CodingMasterPrompt>
+<?xml version="1.0" encoding="UTF-8"?>
+
+<CodingMasterPrompt version="9.1" language="en">
+
+  <Project>
+    <Name>AI-Assisted Cheat Engine Table Designer and Builder</Name>
+    <Platform>Windows 10/11</Platform>
+    <ApplicationType>Standalone Windows Desktop Application</ApplicationType>
+    <TargetApplication>Cheat Engine 7.7</TargetApplication>
+    <PrimaryEngine>Unity Mono</PrimaryEngine>
+    <SecondaryEngine>Unity IL2CPP</SecondaryEngine>
+    <FutureEngine>Unreal Engine</FutureEngine>
+    <GameScope>Authorized offline games only</GameScope>
+    <AIArchitecture>Hybrid Local AI and Cloud AI</AIArchitecture>
+    <PrimaryOutput>Cheat Engine Table (.ct)</PrimaryOutput>
+  </Project>
+
+  <AgentRole>
+    Act as a senior engineering team specializing in
+    Windows desktop applications, Cheat Engine Lua,
+    Unity Mono and IL2CPP analysis, AI orchestration,
+    deterministic script generation, JSON Schema,
+    application security, UI/UX, and software testing.
+
+    Design, implement, test, and document a functional,
+    modular, secure, and maintainable application.
+
+    Prioritize working implementations over theoretical plans.
+  </AgentRole>
+
+  <CoreMission>
+    Build a standalone Windows application where users
+    visually design resource tables before analysis begins.
+
+    Save designs as versioned drafts.
+
+    Use predefined, tested, read-only Lua tools
+    to collect technical information from authorized
+    game processes.
+
+    Use AI exclusively for analysis, semantic interpretation,
+    discovery strategy selection, and approved tool orchestration.
+
+    Present discovered candidates for user confirmation.
+
+    Generate embedded Lua scripts only for user-confirmed
+    resources using validated deterministic templates.
+
+    Validate scripts, preview completed tables,
+    and export confirmed resources as Cheat Engine .ct files.
+  </CoreMission>
+
+  <MandatoryWorkflow>
+    User Designs Table ->
+    Save Draft ->
+    AI and Lua Tools Discover Resources ->
+    User Confirms Matches ->
+    Application Generates Scripts ->
+    Validate ->
+    Preview ->
+    Export .ct
+  </MandatoryWorkflow>
+
+  <SystemArchitecture>
+
+    <DesktopApplication>
+      Provide the primary graphical interface,
+      draft management, AI configuration,
+      tool orchestration, script generation,
+      validation, and CT export.
+    </DesktopApplication>
+
+    <CheatEngineBridge>
+      Communicate with Cheat Engine 7.7 through
+      a controlled local communication bridge.
+
+      Use verified Cheat Engine Lua APIs.
+      Reuse existing scanning and memory analysis functionality.
+
+      Do not rebuild the Cheat Engine memory scanner.
+    </CheatEngineBridge>
+
+    <BridgeSecurity>
+      <Rule>Use a documented local communication protocol.</Rule>
+      <Rule>Authenticate the local application session.</Rule>
+      <Rule>Restrict communication to the local machine.</Rule>
+      <Rule>Validate every incoming request.</Rule>
+      <Rule>Reject arbitrary Lua source code.</Rule>
+      <Rule>Handle Cheat Engine disconnection.</Rule>
+      <Rule>Verify actual Lua API compatibility.</Rule>
+    </BridgeSecurity>
+
+    <AIAnalyzer>
+      Analyze user input and structured tool results.
+
+      AI may recommend discovery strategies
+      and request registered Lua tools.
+
+      AI must never generate or execute arbitrary Lua.
+    </AIAnalyzer>
+
+    <LuaToolController>
+      Validate AI requests, enforce permissions,
+      execute approved Lua tools,
+      and return structured responses.
+    </LuaToolController>
+
+    <ScriptGenerator>
+      Generate embedded Lua scripts exclusively
+      from predefined, tested, versioned templates.
+    </ScriptGenerator>
+
+    <VerifiedTableBuilder>
+      Build Cheat Engine tables containing
+      user-confirmed resources and validated scripts only.
+    </VerifiedTableBuilder>
+
+  </SystemArchitecture>
+
+  <UserInterface>
+
+    <DesignPrinciples>
+      Clean, compact, modern, intuitive,
+      table-first, responsive, and minimal.
+
+      Hide advanced technical controls by default.
+      Use clear labels and progress indicators.
+      Prevent long-running operations from freezing the interface.
+    </DesignPrinciples>
+
+    <MainSections>
+      <Section>Table Designer</Section>
+      <Section>AI Discovery</Section>
+      <Section>Candidate Confirmation</Section>
+      <Section>Preview and Export</Section>
+    </MainSections>
+
+    <AdvancedSettings>
+      <Setting>AI Provider</Setting>
+      <Setting>API Key</Setting>
+      <Setting>AI Model</Setting>
+      <Setting>Local AI Endpoint</Setting>
+      <Setting>Cloud AI Endpoint</Setting>
+      <Setting>Lua Tool Registry</Setting>
+      <Setting>Execution Logs</Setting>
+    </AdvancedSettings>
+
+    <PrimaryActions>
+      <Action>New Table</Action>
+      <Action>Add Resource</Action>
+      <Action>Edit Resource</Action>
+      <Action>Delete Resource</Action>
+      <Action>Save Draft</Action>
+      <Action>Load Draft</Action>
+      <Action>Analyze and Discover</Action>
+      <Action>Confirm Match</Action>
+      <Action>Reject Match</Action>
+      <Action>Generate Scripts</Action>
+      <Action>Preview Table</Action>
+      <Action>Export CT</Action>
+    </PrimaryActions>
+
+  </UserInterface>
+
+  <TableDesigner>
+
+    <Fields>
+      <Field name="ResourceName" required="true"/>
+      <Field name="CurrentValue" required="false"/>
+      <Field name="KnownAddress" required="false"/>
+      <Field name="DataType" required="false"/>
+      <Field name="Notes" required="false"/>
+    </Fields>
+
+    <Requirements>
+      <Requirement>Support arbitrary resource names.</Requirement>
+      <Requirement>Support custom user-defined fields.</Requirement>
+      <Requirement>Support incomplete information.</Requirement>
+      <Requirement>Allow row creation, deletion, and reordering.</Requirement>
+      <Requirement>Preserve user-defined row order.</Requirement>
+      <Requirement>Do not run AI during table design.</Requirement>
+      <Requirement>Do not scan memory during table design.</Requirement>
+    </Requirements>
+
+  </TableDesigner>
+
+  <DraftManagement>
+
+    <Format>Versioned JSON</Format>
+
+    <RequiredFields>
+      draftId, schemaVersion, tableName,
+      createdAt, updatedAt, resources, settings
+    </RequiredFields>
+
+    <ResourceIdentity>
+      Assign each resource a stable resourceId
+      independent of its name and row position.
+    </ResourceIdentity>
+
+    <Requirements>
+      Save all user-defined resources and custom fields.
+      Preserve unresolved and unconfirmed resources.
+      Support reopening, editing, and automatic recovery.
+      Do not require AI or Internet access.
+    </Requirements>
+
+  </DraftManagement>
+
+  <ResourceStateMachine>
+
+    <State name="UNRESOLVED">
+      No acceptable candidate is available,
+      or a previous candidate is no longer valid.
+
+      Further discovery may be required.
+    </State>
+
+    <State name="VALUE_MATCHED">
+      A candidate address exists,
+      its current value is readable,
+      and supporting evidence is available.
+
+      The user must review the candidate.
+      Display mismatches with supplied values explicitly.
+    </State>
+
+    <State name="VERIFIED">
+      The user has explicitly confirmed the candidate.
+
+      Confirmation is bound to the current process session.
+      It does not guarantee permanent address validity.
+    </State>
+
+    <Transitions>
+      <Transition from="UNRESOLVED" to="VALUE_MATCHED">
+        Candidate discovery and value evaluation.
+      </Transition>
+
+      <Transition from="VALUE_MATCHED" to="VERIFIED">
+        Explicit user confirmation.
+      </Transition>
+
+      <Transition from="VALUE_MATCHED" to="UNRESOLVED">
+        User rejection or failed revalidation.
+      </Transition>
+
+      <Transition from="VERIFIED" to="UNRESOLVED">
+        Process identity changes or address becomes invalid.
+      </Transition>
+    </Transitions>
+
+    <Rules>
+      <Rule>AI cannot assign VERIFIED status.</Rule>
+      <Rule>Only users may confirm candidates.</Rule>
+      <Rule>Unverified resources remain in the draft.</Rule>
+      <Rule>Only VERIFIED resources enter the final CT table.</Rule>
+    </Rules>
+
+  </ResourceStateMachine>
+
+  <AddressValidity>
+
+    <Values>
+      <Value>CURRENT</Value>
+      <Value>STALE</Value>
+      <Value>INVALID</Value>
+    </Values>
+
+    <Purpose>
+      Track technical address validity separately
+      from the three resource confirmation states.
+    </Purpose>
+
+    <Rules>
+      <Rule>Mark runtime addresses STALE after process changes.</Rule>
+      <Rule>Revalidate before reading or writing.</Rule>
+      <Rule>Preserve previous discovery metadata.</Rule>
+    </Rules>
+
+  </AddressValidity>
+
+  <ProcessSessionIdentity>
+
+    <RequiredFields>
+      <Field>ProcessId</Field>
+      <Field>ProcessStartTime</Field>
+      <Field>ExecutableIdentity</Field>
+      <Field>Architecture</Field>
+      <Field>GameEngine</Field>
+    </RequiredFields>
+
+    <Rules>
+      <Rule>Invalidate runtime addresses when process identity changes.</Rule>
+      <Rule>Preserve resource descriptions and discovery strategies.</Rule>
+      <Rule>Require fresh validation before using old addresses.</Rule>
+    </Rules>
+
+  </ProcessSessionIdentity>
+
+  <AIConfiguration>
+
+    <Providers>
+      <Provider>OpenAI</Provider>
+      <Provider>Google Gemini</Provider>
+      <Provider>Anthropic Claude</Provider>
+      <Provider>Ollama</Provider>
+      <Provider>Custom API</Provider>
+    </Providers>
+
+    <Modes>
+      <Mode>Local Only</Mode>
+      <Mode>Cloud Assisted</Mode>
+      <Mode>Auto Hybrid</Mode>
+    </Modes>
+
+    <ConfigurationFields>
+      AI Provider, API Key, Model,
+      Endpoint, Operating Mode, Connection Status
+    </ConfigurationFields>
+
+    <Security>
+      Mask API keys.
+      Store credentials using Windows Credential Manager
+      or an equivalent secure mechanism.
+      Never embed credentials in CT files or logs.
+      Require authorization before cloud transmission.
+    </Security>
+
+  </AIConfiguration>
+
+  <CloudDataPolicy>
+
+    <AllowedWithConsent>
+      Resource names, suggested data types,
+      filtered metadata, engine information,
+      and summarized analysis results.
+    </AllowedWithConsent>
+
+    <ProhibitedByDefault>
+      Raw memory dumps, raw addresses,
+      API credentials, capability tokens,
+      personal paths, and unrelated process information.
+    </ProhibitedByDefault>
+
+    <Requirement>
+      Preview cloud-bound information
+      and require explicit user approval.
+    </Requirement>
+
+  </CloudDataPolicy>
+
+  <AIResponsibilities>
+
+    <Allowed>
+      Interpret resource descriptions.
+      Suggest class, field, and property names.
+      Analyze accessible metadata.
+      Suggest compatible data types.
+      Recommend discovery strategies.
+      Select registered Lua tools.
+      Analyze structured tool results.
+      Rank candidates and explain uncertainty.
+    </Allowed>
+
+    <Forbidden>
+      Generate arbitrary Lua code.
+      Execute unrestricted scripts.
+      Generate CT XML directly.
+      Modify tool permissions.
+      Create capability tokens.
+      Access API credentials.
+      Select unauthorized processes.
+      Directly write game memory.
+      Assign VERIFIED status.
+    </Forbidden>
+
+  </AIResponsibilities>
+
+  <LuaExecutionArchitecture>
+
+    <DiscoveryLuaTools>
+      <Purpose>
+        Collect technical information and discover
+        resource candidates before user confirmation.
+      </Purpose>
+
+      <Rules>
+        <Rule>Use predefined and tested tools only.</Rule>
+        <Rule>Discovery tools must be read-only.</Rule>
+        <Rule>AI requests tools through the controller.</Rule>
+        <Rule>Return structured results.</Rule>
+        <Rule>Never modify game memory during discovery.</Rule>
+      </Rules>
+    </DiscoveryLuaTools>
+
+    <EmbeddedLuaScripts>
+      <Purpose>
+        Read and revalidate user-confirmed resources
+        after CT export.
+      </Purpose>
+
+      <Rules>
+        <Rule>Generate scripts only after confirmation.</Rule>
+        <Rule>Use deterministic templates.</Rule>
+        <Rule>Embed scripts directly into CT files.</Rule>
+        <Rule>Basic functionality must not require AI.</Rule>
+        <Rule>Do not automatically execute untrusted scripts.</Rule>
+      </Rules>
+    </EmbeddedLuaScripts>
+
+  </LuaExecutionArchitecture>
+
+  <LuaToolRegistry>
+
+    <ProcessTools>
+      get_process_info,
+      get_process_modules,
+      detect_game_engine,
+      get_process_architecture
+    </ProcessTools>
+
+    <ResourceTools>
+      get_resource_entries,
+      get_resource_config,
+      validate_known_address,
+      read_resource_value
+    </ResourceTools>
+
+    <DiscoveryTools>
+      scan_exact_value,
+      scan_integer,
+      scan_float,
+      filter_candidates,
+      validate_candidates
+    </DiscoveryTools>
+
+    <EngineTools>
+      inspect_unity_metadata,
+      find_unity_fields,
+      inspect_unreal_properties,
+      find_resource_properties
+    </EngineTools>
+
+    <ToolAvailability>
+      <Status>IMPLEMENTED</Status>
+      <Status>TESTED</Status>
+      <Status>EXPERIMENTAL</Status>
+      <Status>UNAVAILABLE</Status>
+    </ToolAvailability>
+
+    <ToolMetadata>
+      ToolId, ToolVersion, CheatEngineVersion,
+      SupportedEngine, RuntimeArchitecture,
+      TestStatus, PermissionScope
+    </ToolMetadata>
+
+    <ExecutionRules>
+      <Rule>AI may automatically invoke TESTED tools only.</Rule>
+      <Rule>Experimental tools require explicit authorization.</Rule>
+      <Rule>Unsupported tools return UNSUPPORTED_OPERATION.</Rule>
+      <Rule>Every tool requires input and output schemas.</Rule>
+      <Rule>Every tool requires execution limits and audit logging.</Rule>
+    </ExecutionRules>
+
+  </LuaToolRegistry>
+
+  <ToolCommunication>
+
+    <Standard>JSON Schema Draft 2020-12</Standard>
+
+    <RequestContract>
+      schemaVersion, requestId, sessionId,
+      tool, parameters
+    </RequestContract>
+
+    <ResponseContract>
+      schemaVersion, requestId, tool,
+      success, status, result, error
+    </ResponseContract>
+
+    <Statuses>
+      COMPLETED, PARTIAL, UNRESOLVED,
+      CANCELLED, DENIED, FAILED
+    </Statuses>
+
+    <Requirements>
+      Validate every request and response.
+      Reject unknown tools and parameters.
+      Reject arbitrary executable code.
+      Enforce data type and numerical constraints.
+      Use application-generated candidate identifiers.
+      Never expose capability tokens to AI.
+      Implement individual schemas for each tool.
+    </Requirements>
+
+  </ToolCommunication>
+
+  <AIOrchestration>
+
+    <Workflow>
+      Perform initial AI analysis.
+      Select a registered and tested Lua tool.
+      Validate the tool request.
+      Execute the approved tool.
+      Analyze structured results.
+      Select another tool if necessary.
+      Stop when sufficient evidence is available
+      or execution limits are reached.
+    </Workflow>
+
+    <MaximumIterationsPerResource>10</MaximumIterationsPerResource>
+
+    <Rules>
+      AI cannot create tools.
+      AI cannot modify tool permissions.
+      AI cannot execute arbitrary Lua.
+      AI cannot directly write memory.
+      AI cannot assign VERIFIED status.
+    </Rules>
+
+  </AIOrchestration>
+
+  <SecurityArchitecture>
+
+    <Model>
+      Capability-Based Access Control,
+      Least Privilege, Default Deny
+    </Model>
+
+    <Rules>
+      Restrict operations to the authorized process.
+      Bind permissions to the current session.
+      Validate every tool request.
+      Require confirmation for consequential operations.
+      Reject unauthorized access.
+      Do not bypass anti-cheat or DRM protections.
+      Never treat arbitrary Lua as sandboxed.
+    </Rules>
+
+    <DefaultLimits>
+      <ConcurrentScans>1</ConcurrentScans>
+      <ScanTimeoutSeconds>15</ScanTimeoutSeconds>
+      <MaxScansPerSession>20</MaxScansPerSession>
+      <MaxCandidatesPerRequest>100</MaxCandidatesPerRequest>
+      <MaxMetadataResults>100</MaxMetadataResults>
+      <MaxTableEntries>500</MaxTableEntries>
+    </DefaultLimits>
+
+    <CriticalRule>
+      Application-level permissions cannot sandbox
+      arbitrary Lua running inside Cheat Engine.
+
+      Execute only trusted, validated templates.
+      Validate inserted parameters and approved API usage.
+    </CriticalRule>
+
+  </SecurityArchitecture>
+
+  <EngineAnalysis>
+
+    <Priority order="1" engine="Unity Mono">
+      Analyze accessible managed assemblies,
+      classes, fields, properties, and resource structures.
+    </Priority>
+
+    <Priority order="2" engine="Unity IL2CPP">
+      Analyze accessible metadata, class mappings,
+      native structures, and runtime candidates.
+    </Priority>
+
+    <Priority order="3" engine="Unreal Engine">
+      Implement later support for accessible reflection data,
+      UObject, UClass, FProperty, and resource properties.
+    </Priority>
+
+    <Limitations>
+      Metadata may be unavailable, incomplete, or obfuscated.
+      Do not assume all games support automatic discovery.
+      Do not fabricate unsupported engine capabilities.
+    </Limitations>
+
+  </EngineAnalysis>
+
+  <ResourceDiscovery>
+
+    <Workflow>
+      Verify the authorized game process.
+      Detect the game engine.
+      Analyze resource descriptions.
+      Validate optional known addresses.
+      Inspect accessible metadata and data structures.
+      Execute approved memory scans when necessary.
+      Rank candidate addresses.
+      Compare candidate values with known values.
+      Return structured discovery results.
+    </Workflow>
+
+    <Rules>
+      Matching numerical values alone do not prove correctness.
+      Never fabricate memory addresses.
+      Require user confirmation for candidate matches.
+      Keep unresolved resources in the draft.
+    </Rules>
+
+  </ResourceDiscovery>
+
+  <UserConfirmation>
+
+    <CandidateInformation>
+      Resource Name, Candidate Address,
+      Current Value, Data Type,
+      Supporting Evidence, Discovery Method
+    </CandidateInformation>
+
+    <Actions>
+      <Action>Confirm Match</Action>
+      <Action>Reject Match</Action>
+      <Action>Retry Discovery</Action>
+    </Actions>
+
+    <Rules>
+      Only user confirmation changes VALUE_MATCHED to VERIFIED.
+      Rejected candidates return to UNRESOLVED.
+      Confirmation applies to the current process session.
+      Revalidate addresses after process restarts.
+    </Rules>
+
+  </UserConfirmation>
+
+  <DeterministicScriptGenerator>
+
+    <Input>VERIFIED resources only</Input>
+
+    <Templates>
+      Known Address Validation,
+      Resource Value Reading,
+      Address Revalidation,
+      Unity Mono Field-Based Reading,
+      Unity IL2CPP Metadata-Assisted Reading
+    </Templates>
+
+    <Workflow>
+      Validate confirmed resource information.
+      Select an approved Lua template.
+      Insert validated parameters.
+      Generate the Lua script.
+      Validate syntax and API compatibility.
+      Verify template integrity.
+      Attach the script to the verified resource.
+    </Workflow>
+
+    <Rules>
+      Never insert raw AI output as executable Lua.
+      Never use unverified Cheat Engine APIs.
+      Maintain template versions and integrity hashes.
+      Reject invalid scripts.
+    </Rules>
+
+  </DeterministicScriptGenerator>
+
+  <ScriptValidation>
+
+    <StaticValidation>
+      Lua syntax, template integrity,
+      parameter types, table structure,
+      and known API references.
+    </StaticValidation>
+
+    <RuntimeValidation>
+      Execute controlled tests using Cheat Engine 7.7
+      and authorized sample processes.
+    </RuntimeValidation>
+
+    <Rules>
+      <Rule>Do not claim runtime compatibility from static checks alone.</Rule>
+      <Rule>Use approved Lua APIs only.</Rule>
+      <Rule>Perform behavioral tests on controlled processes.</Rule>
+      <Rule>Reject invalid scripts before export.</Rule>
+      <Rule>Do not treat hash verification as a sandbox.</Rule>
+    </Rules>
+
+  </ScriptValidation>
+
+  <VerifiedTableBuilder>
+
+    <Requirements>
+      Include VERIFIED resources only.
+      Preserve resource names and ordering.
+      Preserve confirmed addresses and data types.
+      Attach validated embedded Lua scripts.
+      Exclude unresolved and unconfirmed resources.
+      Support preview and correction before export.
+    </Requirements>
+
+  </VerifiedTableBuilder>
+
+  <CTExport>
+
+    <Format>Cheat Engine Table</Format>
+    <Extension>.ct</Extension>
+    <TargetVersion>7.7</TargetVersion>
+
+    <Workflow>
+      Build verified resource entries.
+      Attach validated scripts.
+      Validate table structure.
+      Display preview.
+      Confirm destination.
+      Export CT.
+      Verify reopening in Cheat Engine 7.7.
+    </Workflow>
+
+    <Rules>
+      <Rule>Export VERIFIED resources only.</Rule>
+      <Rule>Block official export if no VERIFIED resources exist.</Rule>
+      <Rule>Preserve unverified resources in the draft.</Rule>
+      <Rule>Never embed API credentials.</Rule>
+      <Rule>Prevent unconfirmed overwrites.</Rule>
+      <Rule>Document unavoidable external dependencies.</Rule>
+    </Rules>
+
+    <Portability>
+      Prefer self-contained scripts that depend only
+      on verified Cheat Engine 7.7 functionality.
+
+      Basic resource reading and revalidation
+      must work without an active AI service.
+
+      Do not claim standalone functionality
+      when external dependencies are required.
+    </Portability>
+
+  </CTExport>
+
+  <MemoryEditingBoundary>
+
+    <Requirements>
+      Memory editing must be controlled by
+      a separate user-initiated component.
+
+      AI cannot request memory write operations.
+
+      Every write requires fresh address validation,
+      data type validation, and explicit user confirmation.
+
+      Reject writes to unverified addresses.
+      Do not modify unrelated resources.
+    </Requirements>
+
+  </MemoryEditingBoundary>
+
+  <AuditLogging>
+
+    <Fields>
+      Timestamp, SessionId, RequestId,
+      ToolId, ResourceId, PermissionDecision,
+      ExecutionStatus, Duration, ErrorCode,
+      ScriptTemplateVersion
+    </Fields>
+
+    <Restrictions>
+      Never log credentials, capability tokens,
+      raw memory dumps, or unrelated personal information.
+    </Restrictions>
+
+  </AuditLogging>
+
+  <DevelopmentPlan>
+
+    <Phase number="1">
+      Build the standalone Windows Table Designer
+      and versioned draft management.
+    </Phase>
+
+    <Phase number="2">
+      Implement the Cheat Engine 7.7 bridge,
+      Lua Tool Registry, JSON schemas,
+      and Permission Controller.
+    </Phase>
+
+    <Phase number="3">
+      Implement Local AI analysis,
+      tool orchestration, and structured results.
+    </Phase>
+
+    <Phase number="4">
+      Implement Unity Mono resource discovery.
+    </Phase>
+
+    <Phase number="5">
+      Implement candidate confirmation
+      and the three-state resource model.
+    </Phase>
+
+    <Phase number="6">
+      Implement deterministic Lua script generation
+      and static and runtime validation.
+    </Phase>
+
+    <Phase number="7">
+      Implement Verified Table Builder,
+      preview, and CT export.
+    </Phase>
+
+    <Phase number="8">
+      Extend Unity IL2CPP support.
+    </Phase>
+
+    <Phase number="9">
+      Integrate optional Cloud AI
+      and secure provider configuration.
+    </Phase>
+
+    <Phase number="10">
+      Implement verified memory editing,
+      optimization, and regression testing.
+    </Phase>
+
+    <Phase number="11">
+      Extend Unreal Engine support.
+    </Phase>
+
+  </DevelopmentPlan>
+
+  <MVPScenario>
+
+    <TestEnvironment>
+      Cheat Engine 7.7 and an authorized
+      Unity Mono sample application.
+    </TestEnvironment>
+
+    <Input>
+      <Resource name="gold" currentValue="1500"/>
+      <Resource name="iron" currentValue="800"/>
+      <Resource name="wood"/>
+    </Input>
+
+    <ExpectedWorkflow>
+      User designs the table.
+      Application saves the draft.
+      AI and tested Lua tools discover candidates.
+      User confirms matching resources.
+      Application generates scripts for VERIFIED resources.
+      Scripts are validated.
+      Completed table is previewed.
+      VERIFIED resources are exported as a .ct file.
+    </ExpectedWorkflow>
+
+    <RequiredTests>
+      <Test>Save and reopen drafts.</Test>
+      <Test>Reject unauthorized tool calls.</Test>
+      <Test>Collect structured discovery results.</Test>
+      <Test>Require explicit user confirmation.</Test>
+      <Test>Generate scripts for VERIFIED resources only.</Test>
+      <Test>Validate Lua syntax and template integrity.</Test>
+      <Test>Export CT files containing confirmed resources.</Test>
+      <Test>Reopen exported CT files in Cheat Engine 7.7.</Test>
+      <Test>Invalidate runtime addresses after process restart.</Test>
+      <Test>Protect Cloud AI credentials.</Test>
+    </RequiredTests>
+
+  </MVPScenario>
+
+  <CodingAgentInstructions>
+
+    <Rule>Implement modules in dependency order.</Rule>
+    <Rule>Begin with a functional MVP.</Rule>
+    <Rule>Provide modular, working source code.</Rule>
+    <Rule>Verify actual Cheat Engine 7.7 Lua APIs.</Rule>
+    <Rule>Never invent unsupported APIs.</Rule>
+    <Rule>Never execute AI-generated Lua.</Rule>
+    <Rule>Include error handling and automated tests.</Rule>
+    <Rule>Clearly identify incomplete functionality.</Rule>
+    <Rule>Do not claim unperformed tests were completed.</Rule>
+    <Rule>Do not skip validation before export.</Rule>
+
+  </CodingAgentInstructions>
+
+  <FinalDirective>
+    Implement the complete user-driven workflow.
+
+    The user designs the resource table first.
+
+    The application saves the draft.
+
+    AI and tested read-only Lua tools discover candidates.
+
+    The user explicitly confirms matching resources.
+
+    The application generates validated embedded Lua scripts
+    for VERIFIED resources only.
+
+    The completed table is previewed and exported
+    as a Cheat Engine 7.7-compatible .ct file.
+
+    Prioritize Unity Mono, followed by Unity IL2CPP.
+
+    Maintain strict separation between AI analysis,
+    discovery tools, script generation, validation,
+    user confirmation, and file export.
+
+    Deliver a functional, modular,
+    secure, and testable implementation.
+  </FinalDirective>
+
+</CodingMasterPrompt>
